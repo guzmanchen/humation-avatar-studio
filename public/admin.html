@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>知夏IT头像社 · 管理后台</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/admin.css?v=20261231b" />
+</head>
+<body>
+<header class="a-top">
+  <div class="a-brand">
+    <span class="a-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+        <path d="M4.5 14.5c2.2-4.6 5-6.8 7.5-6.8s5.3 2.2 7.5 6.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+    </span>
+    <div class="a-brand-text">
+      <strong>知夏IT头像社</strong>
+      <em>管理后台 · ADMIN</em>
+    </div>
+  </div>
+  <div class="a-top-actions">
+    <div class="a-seg" id="a-theme" role="group" aria-label="主题">
+      <button type="button" data-theme-mode="system">自动</button>
+      <button type="button" data-theme-mode="light">白天</button>
+      <button type="button" data-theme-mode="dark">夜间</button>
+    </div>
+    <a class="a-ghost" href="/">返回前台</a>
+  </div>
+</header>
+
+<main class="a-main">
+
+  <!-- 加载 -->
+  <section class="a-view" id="view-loading">
+    <p class="a-center">正在检查状态…</p>
+  </section>
+
+  <!-- 初始化向导 -->
+  <section class="a-view" id="view-setup" hidden>
+    <div class="a-card">
+      <h1>初始化管理后台</h1>
+      <p class="a-sub">首次使用，请设置管理员账号。下一步用手机验证器扫码绑定两步验证。</p>
+
+      <div class="a-step" data-step="1">
+        <label class="a-field"><span>用户名</span>
+          <input id="su-name" type="text" autocomplete="username" maxlength="32" placeholder="3-32 位字母、数字或 _ . -" />
+        </label>
+        <label class="a-field"><span>密码</span>
+          <input id="su-pw" type="password" autocomplete="new-password" maxlength="128" placeholder="至少 8 位" />
+        </label>
+        <label class="a-field"><span>确认密码</span>
+          <input id="su-pw2" type="password" autocomplete="new-password" maxlength="128" placeholder="再次输入密码" />
+        </label>
+        <button class="a-primary" id="su-next" type="button">下一步</button>
+      </div>
+
+      <div class="a-step" data-step="2" hidden>
+        <p class="a-tip">用 Google Authenticator / 微软验证器 / 1Password 等扫描下方二维码：</p>
+        <div class="a-qr" id="setup-qr" aria-label="验证器二维码"></div>
+        <label class="a-field"><span>无法扫码？手动输入密钥</span>
+          <input id="setup-secret" type="text" readonly autocomplete="off" />
+        </label>
+        <label class="a-field"><span>验证器动态码</span>
+          <input id="setup-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字" />
+        </label>
+        <div class="a-row">
+          <button class="a-ghost-btn" id="setup-back" type="button">上一步</button>
+          <button class="a-ghost-btn" id="setup-skip" type="button">暂不启用</button>
+          <button class="a-primary" id="setup-verify" type="button">完成绑定</button>
+        </div>
+      </div>
+
+      <div class="a-step" data-step="3" hidden>
+        <p class="a-tip">请立即妥善保存以下<strong>恢复码</strong>，验证器丢失时每个仅可使用一次：</p>
+        <div class="a-recovery" id="recovery-list"></div>
+        <div class="a-row">
+          <button class="a-ghost-btn" id="recovery-copy" type="button">复制全部</button>
+          <button class="a-primary" id="setup-done" type="button">进入后台</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 登录 -->
+  <section class="a-view" id="view-login" hidden>
+    <div class="a-card a-card-narrow">
+      <h1>管理员登录</h1>
+      <p class="a-sub">请输入账号密码；若已开启两步验证，随后验证动态码。</p>
+
+      <div class="a-step" data-step="1">
+        <label class="a-field"><span>用户名</span>
+          <input id="li-name" type="text" autocomplete="username" maxlength="32" />
+        </label>
+        <label class="a-field"><span>密码</span>
+          <input id="li-pw" type="password" autocomplete="current-password" maxlength="128" />
+        </label>
+        <button class="a-primary" id="li-next" type="button">下一步</button>
+      </div>
+
+      <div class="a-step" data-step="2" hidden>
+        <label class="a-field"><span>动态码 / 恢复码</span>
+          <input id="li-code" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="12" placeholder="6 位动态码，或恢复码" />
+        </label>
+        <div class="a-row">
+          <button class="a-ghost-btn" id="li-back" type="button">上一步</button>
+          <button class="a-primary" id="li-verify" type="button">登录</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 控制面板 -->
+  <section class="a-view" id="view-dash" hidden>
+    <div class="a-grid">
+
+      <div class="a-card">
+        <h2>账号</h2>
+        <p class="a-line"><span>管理员</span><strong id="d-user">—</strong></p>
+        <p class="a-line"><span>两步验证</span><strong class="a-ok" id="d-2fa-state">—</strong></p>
+        <label class="a-check">
+          <input id="d-2fa-toggle" type="checkbox" />
+          <span>启用两步验证（2FA）</span>
+        </label>
+        <div class="a-row" id="d-2fa-off-row" hidden>
+          <input id="d-2fa-pw" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前密码" />
+          <button class="a-danger" id="d-2fa-off-confirm" type="button">确认关闭</button>
+          <button class="a-ghost-btn" id="d-2fa-off-cancel" type="button">取消</button>
+        </div>
+        <p class="a-note">关闭后登录只需密码；密钥与恢复码保留，重新勾选即可再次开启。公网部署建议保持开启。</p>
+        <div class="a-row">
+          <button class="a-ghost-btn" id="d-reset2fa" type="button">重置 2FA</button>
+          <button class="a-danger" id="d-logout" type="button">退出登录</button>
+        </div>
+      </div>
+
+      <div class="a-card">
+        <h2>显示设置</h2>
+        <label class="a-check">
+          <input id="d-enabled" type="checkbox" />
+          <span>在前台显示「支持」区块</span>
+        </label>
+        <p class="a-note">关闭后前台不再展示二维码，已上传的图片仍保留。</p>
+      </div>
+
+      <div class="a-card a-card-wide">
+        <h2>图片资源</h2>
+        <div class="a-uploads">
+          <div class="a-upload">
+            <p class="a-upload-title">公众号二维码</p>
+            <div class="a-preview" id="prev-wechat"><span class="a-empty">未上传</span></div>
+            <label class="a-file">
+              <input id="file-wechat" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <span>选择图片</span>
+            </label>
+            <button class="a-danger a-mini" id="del-wechat" type="button">删除</button>
+          </div>
+          <div class="a-upload">
+            <p class="a-upload-title">赞赏码</p>
+            <div class="a-preview" id="prev-reward"><span class="a-empty">未上传</span></div>
+            <label class="a-file">
+              <input id="file-reward" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <span>选择图片</span>
+            </label>
+            <button class="a-danger a-mini" id="del-reward" type="button">删除</button>
+          </div>
+          <div class="a-upload">
+            <p class="a-upload-title">站点 Logo（前台左上角品牌图）</p>
+            <div class="a-preview" id="prev-logo"><span class="a-empty">未上传</span></div>
+            <label class="a-file">
+              <input id="file-logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <span>选择图片</span>
+            </label>
+            <button class="a-danger a-mini" id="del-logo" type="button">删除</button>
+          </div>
+          <div class="a-upload">
+            <p class="a-upload-title">Favicon（浏览器标签图标）</p>
+            <div class="a-preview" id="prev-favicon"><span class="a-empty">未上传</span></div>
+            <label class="a-file">
+              <input id="file-favicon" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <span>选择图片</span>
+            </label>
+            <button class="a-danger a-mini" id="del-favicon" type="button">删除</button>
+          </div>
+        </div>
+        <p class="a-note">支持 PNG / JPEG / WebP / GIF，单张不超过 5MB；Logo 建议正方形透明底，Favicon 建议 64×64 以上。</p>
+      </div>
+
+      <div class="a-card a-card-wide">
+        <h2>站点资讯</h2>
+        <p class="a-note">前台标题、简介等文案，留空恢复默认；中英各一份，前台按访问者语言显示。</p>
+        <div class="a-texts">
+          <label class="a-field"><span>站点名称（中）</span><input id="in-name-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>站点名称（英）</span><input id="in-name-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>品牌副行（中）</span><input id="in-brandsub-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>品牌副行（英）</span><input id="in-brandsub-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>眉题 kicker（中）</span><input id="in-kicker-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>眉题 kicker（英）</span><input id="in-kicker-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>主标题第 1 行（中）</span><input id="in-hero1-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>主标题第 1 行（英）</span><input id="in-hero1-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>主标题第 2 行（中）</span><input id="in-hero2-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>主标题第 2 行（英）</span><input id="in-hero2-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>主标题副句（中）</span><input id="in-lede-zh" type="text" maxlength="220" /></label>
+          <label class="a-field"><span>主标题副句（英）</span><input id="in-lede-en" type="text" maxlength="220" /></label>
+          <label class="a-field"><span>头像墙标题（中）</span><input id="in-gallery-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>头像墙标题（英）</span><input id="in-gallery-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>头像墙副题（中）</span><input id="in-gallerysub-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>头像墙副题（英）</span><input id="in-gallerysub-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>页脚文字（中）</span><input id="in-footer-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>页脚文字（英）</span><input id="in-footer-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>页脚链接地址</span><input id="in-footerurl" type="text" maxlength="300" placeholder="https://…" /></label>
+          <label class="a-field"><span>浏览器标签标题（中）</span><input id="in-seotitle-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>浏览器标签标题（英）</span><input id="in-seotitle-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>页面描述 SEO（中）</span><input id="in-seodesc-zh" type="text" maxlength="220" /></label>
+          <label class="a-field"><span>页面描述 SEO（英）</span><input id="in-seodesc-en" type="text" maxlength="220" /></label>
+          <label class="a-field"><span>页脚前缀（中）</span><input id="in-footerprefix-zh" type="text" maxlength="60" placeholder="Powered By" /></label>
+          <label class="a-field"><span>页脚前缀（英）</span><input id="in-footerprefix-en" type="text" maxlength="120" placeholder="Powered By" /></label>
+          <label class="a-field"><span>预览区提示（中）</span><input id="in-hint-zh" type="text" maxlength="60" /></label>
+          <label class="a-field"><span>预览区提示（英）</span><input id="in-hint-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>头像墙数量（0-40，0 隐藏）</span><input id="in-gallerycount" type="number" min="0" max="40" step="1" /></label>
+          <label class="a-field"><span>导出尺寸（逗号分隔 px）</span><input id="in-sizes" type="text" maxlength="60" placeholder="256,512,1024" /></label>
+          <label class="a-field"><span>默认背景色（HEX）</span><input id="in-defbg" type="text" maxlength="7" placeholder="#F6F5F4" /></label>
+          <label class="a-field"><span>默认主题</span>
+            <select id="in-theme">
+              <option value="system">跟随系统</option>
+              <option value="light">白天</option>
+              <option value="dark">夜间</option>
+            </select>
+          </label>
+          <label class="a-field"><span>默认语言</span>
+            <select id="in-lang">
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="a-field"><span>快捷配色 · 头发（HEX 逗号分隔）</span><input id="in-pal-hair" type="text" maxlength="120" placeholder="#000000,#5B5BF0,…" /></label>
+          <label class="a-field"><span>快捷配色 · 皮肤</span><input id="in-pal-skin" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>快捷配色 · 上衣</span><input id="in-pal-clothes" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>快捷配色 · 下装</span><input id="in-pal-bottom" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>快捷配色 · 描边</span><input id="in-pal-stroke" type="text" maxlength="120" /></label>
+        </div>
+        <button class="a-primary" id="d-save-info" type="button">保存资讯</button>
+      </div>
+
+      <div class="a-card a-card-wide">
+        <h2>区块文案</h2>
+        <div class="a-texts">
+          <label class="a-field"><span>标题（中）</span><input id="tx-title-zh" type="text" maxlength="80" /></label>
+          <label class="a-field"><span>标题（英）</span><input id="tx-title-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>副标题（中）</span><input id="tx-sub-zh" type="text" maxlength="80" /></label>
+          <label class="a-field"><span>副标题（英）</span><input id="tx-sub-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>公众号标签（中）</span><input id="tx-wechat-zh" type="text" maxlength="80" /></label>
+          <label class="a-field"><span>公众号标签（英）</span><input id="tx-wechat-en" type="text" maxlength="120" /></label>
+          <label class="a-field"><span>赞赏标签（中）</span><input id="tx-reward-zh" type="text" maxlength="80" /></label>
+          <label class="a-field"><span>赞赏标签（英）</span><input id="tx-reward-en" type="text" maxlength="120" /></label>
+        </div>
+        <button class="a-primary" id="d-save-text" type="button">保存文案</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 重新绑定 2FA -->
+  <section class="a-view" id="view-rebind" hidden>
+    <div class="a-card a-card-narrow">
+      <h1>重新绑定两步验证</h1>
+      <p class="a-sub">用新设备扫描下方二维码；确认前旧验证器仍然有效。</p>
+
+      <div id="rebind-form">
+        <div class="a-qr" id="rebind-qr" aria-label="验证器二维码"></div>
+        <label class="a-field"><span>手动输入密钥</span><input id="rebind-secret" type="text" readonly autocomplete="off" /></label>
+        <label class="a-field"><span>新动态码</span><input id="rebind-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字" /></label>
+        <div class="a-row">
+          <button class="a-ghost-btn" id="rebind-cancel" type="button">取消</button>
+          <button class="a-primary" id="rebind-verify" type="button">确认更换</button>
+        </div>
+      </div>
+
+      <div id="rebind-done" hidden>
+        <p class="a-tip">更换成功，请保存新的<strong>恢复码</strong>：</p>
+        <div class="a-recovery" id="rebind-recovery"></div>
+        <div class="a-row">
+          <button class="a-ghost-btn" id="rebind-copy" type="button">复制全部</button>
+          <button class="a-primary" id="rebind-back" type="button">返回后台</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="a-toast" id="a-toast" role="status" aria-live="polite"></div>
+<script src="/admin.js?v=20261231b"></script>
+</body>
+</html>

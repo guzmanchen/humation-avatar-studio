@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>知夏IT头像社</title>
+<meta name="description" content="知夏IT头像社：输入一个种子即可生成头像，86 个部件全部开放，自由搭配发型、上衣、下装、眼镜与配饰，本地渲染，导出 PNG / SVG。" />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/style.css?v=20261215d" />
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+        <path d="M4.5 14.5c2.2-4.6 5-6.8 7.5-6.8s5.3 2.2 7.5 6.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+    </span>
+    <span class="brand-text">
+      <strong data-i18n="brandName">知夏IT头像社</strong>
+      <em data-i18n="brandSub">ZHIXIA IT AVATAR CLUB</em>
+    </span>
+  </a>
+
+  <div class="topbar-actions">
+    <div class="seg" id="theme-switch" role="group" aria-label="Theme">
+      <button type="button" data-theme-mode="system" data-i18n="themeSystem">自动</button>
+      <button type="button" data-theme-mode="light" data-i18n="themeLight">白天</button>
+      <button type="button" data-theme-mode="dark" data-i18n="themeDark">夜间</button>
+    </div>
+    <div class="seg" id="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="zh">中</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="hero">
+    <p class="kicker" data-i18n="kicker">自建头像工坊 · 本地渲染</p>
+    <h1>
+      <span data-i18n="heroTitle1">给每个 ID</span><br />
+      <span data-i18n="heroTitle2">一张自己的脸</span>
+    </h1>
+    <p class="lede" data-i18n="lede">同一种子，永远同一个头像。86 个部件全部开放，随取随存。</p>
+  </section>
+
+  <section class="preview card" aria-label="头像预览">
+    <div class="stage" id="stage">
+      <img id="avatar" alt="头像预览" width="240" height="240" />
+      <div class="stage-mask" id="loading" data-i18n="loading">生成中…</div>
+    </div>
+
+    <div class="seed-row">
+      <label class="field grow">
+        <span data-i18n="seedLabel">头像种子</span>
+        <input id="seed" type="text" maxlength="80" data-i18n-ph="seedPlaceholder" placeholder="昵称、邮箱或任意文字" autocomplete="off" />
+      </label>
+      <button class="icon-btn" id="dice" type="button" data-i18n-title="diceTitle" title="随机种子" aria-label="随机种子">🎲</button>
+    </div>
+
+    <div class="bg-row">
+      <label class="field">
+        <span data-i18n="bgLabel">背景</span>
+        <input id="bg" type="color" value="#F6F5F4" />
+      </label>
+      <label class="check">
+        <input id="bg-none" type="checkbox" />
+        <span data-i18n="transparent">透明背景</span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="dl-png" type="button" data-i18n="dlPng">下载 PNG</button>
+      <select id="size" class="size-select" data-i18n-title="sizeTitle" aria-label="导出尺寸">
+        <option value="256">256 px</option>
+        <option value="512" selected>512 px</option>
+        <option value="1024">1024 px</option>
+      </select>
+      <button class="pill" id="dl-svg" type="button" data-i18n="dlSvg">下载 SVG</button>
+      <button class="pill" id="copy-svg" type="button" data-i18n="copySvg">复制 SVG</button>
+      <button class="pill" id="shuffle-all" type="button" data-i18n="shuffle">随机搭配</button>
+      <button class="pill" id="share" type="button" data-i18n="share">复制链接</button>
+    </div>
+    <p class="hint" data-i18n="hint">渲染在本地完成，不上传任何内容。</p>
+  </section>
+
+  <section class="editor card" aria-label="自定义选项">
+    <div class="editor-head">
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+      <label class="search">
+        <input id="search" type="search" data-i18n-ph="searchPlaceholder" placeholder="搜索部件" aria-label="搜索部件" />
+      </label>
+    </div>
+    <div class="parts" id="parts"></div>
+
+    <div class="colors">
+      <h2 data-i18n="colorsHeading">配色</h2>
+      <p class="color-hint" data-i18n="colorHint">左侧取色盘可自由取色，下方色块为快捷配色</p>
+      <div class="color-grid" id="colors"></div>
+    </div>
+
+    <footer class="editor-foot">
+      <button class="pill" id="reset" type="button" data-i18n="reset">恢复默认</button>
+      <span class="muted" data-i18n="footNote">再次点击已选部件可取消，交回种子决定</span>
+    </footer>
+  </section>
+</main>
+
+<section class="gallery-section" aria-label="默认头像">
+  <div class="gallery-head">
+    <h2 data-i18n="galleryTitle">挑一个现成的</h2>
+    <p data-i18n="gallerySub">10 个默认头像，点一下就能接着改</p>
+  </div>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<section class="support-section" id="support" hidden aria-label="支持">
+  <div class="support-head">
+    <h2 id="support-title"></h2>
+    <p id="support-sub"></p>
+  </div>
+  <div class="support-grid" id="support-grid"></div>
+</section>
+
+<footer class="site-footer">
+  <p><span id="footer-prefix" data-i18n="footerPrefix">Powered By</span> <a id="footer-link" href="https://zxit.top" target="_blank" rel="noopener noreferrer" data-i18n="footerText">@知夏IT</a></p>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭">&times;</button>
+  <img id="lightbox-img" alt="放大预览" />
+  <p id="lightbox-cap"></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js?v=20261215d"></script>
+</body>
+</html>
